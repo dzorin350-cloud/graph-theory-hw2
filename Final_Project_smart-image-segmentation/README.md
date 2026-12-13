@@ -4,11 +4,11 @@
 
 | Field | Details |
 |---|---|
-| Project title | Interactive pet segmentation with max-flow/min-cut |
-| Group name / number | |
-| Members, full names and student IDs (NRP) | |
+| Project title | Image Segmentation |
+| Group number | Group 7 |
+| Members, full names and student IDs (NRP) | Hugo ROSE : , Melvyn NZENGA TAYOU : , Mikal ZHENG : |
 | Course | Graph Theory |
-| Class / section | |
+| Class | IUP |
 
 ## Problem statement
 
@@ -67,6 +67,34 @@ Each evaluation photo has three pet seeds and three background seeds saved in `d
 Mean foreground IoU was 0.722 for nearest-seed colour and 0.737 for graph cut. Eight of ten scores increased. The largest gain was on Ragdoll_33 (+0.048). The hardest image for both methods was english_cocker_spaniel_90 (0.229 and 0.274). These results describe ten images with one fixed set of clicks per image.
 
 ## Sample cases
+
+### 1. Run the saved seeds from iteration 1
+
+Use the [Abyssinian_10 photo](data/images/images/Abyssinian_10.jpg) and [example.json](data/seeds/example.json). The JSON supplies five pet seeds and five background seeds as zero-based (x, y) coordinates on the 72 × 96 working image. For example, (18, 29) marks the pet and (5, 10) marks the background.
+
+~~~powershell
+py src/run.py segment --seeds data/seeds/example.json
+~~~
+
+Expected output: `output/Abyssinian_10_mask.png`, a 72 × 96 binary mask with a cut capacity of 119478. White marks the predicted pet. With these clicks, some background is also white. The saved output below lets you compare your run pixel for pixel.
+
+![Saved binary mask for Abyssinian_10](data/sample_cases/Abyssinian_10_mask.png)
+
+### 2. Mark a cat against a dark background
+
+Launch `py src/run.py gui` and select **Egyptian_Mau_59**. Using the screenshot as a guide, mark the face, chest, flank and curled tail with **Pet** (teal). Mark the dark backdrop and the surface beneath the paws with **Background** (orange), then select **Run cut**.
+
+The white mask follows the seated cat and its curled tail. Two small white streaks below the front paws show where the cut also picked up part of the surface.
+
+![Egyptian Mau with seed positions on the left and the resulting mask on the right](data/sample_cases/cat_sample.png)
+
+### 3. Mark a dog with several coat colours
+
+In the GUI, select **english_cocker_spaniel_90**. Place **Pet** seeds on the dark ears, pale fur, pink tongue and legs. Place **Background** seeds in the grass, including the gap between the front legs, as shown below. Select **Run cut**.
+
+The mask includes both front legs and leaves a black gap between them. A few isolated white patches remain in the grass. To try a correction, mark one of those locations on the photo as **Background** and run the cut again.
+
+![Cocker spaniel with pet and grass seeds on the left and the resulting mask on the right](data/sample_cases/dog_sample.png)
 
 ## AI disclosure
 
