@@ -3,7 +3,7 @@
 import argparse
 import csv
 import json
-import random
+
 from pathlib import Path
 
 from PIL import Image
@@ -32,22 +32,13 @@ def read_reference(path, original_size, target_size):
 
 """Save the verified sample list and a preview of the development pair."""
 def prepare(dataset, photo, trimap, output):
-    # Group available test pairs by species, keeping the development photo separate.
-    test_file = trimap.parent.parent / "test.txt"
     image_dir, mask_dir = photo.parent, trimap.parent
-    pools = {"1": [], "2": []}
-    for line in test_file.read_text().splitlines():
-        name, _, species, _ = line.split()
-        if name != photo.stem and (image_dir / f"{name}.jpg").is_file() and (mask_dir / f"{name}.png").is_file():
-            pools[species].append(name)
-
-    # A fixed random seed makes the evaluation sample reproducible.
-    rng = random.Random(42)
-    rows = [("development", "cat", photo.stem)]
-    for species, names in pools.items():
-        rng.shuffle(names)
-        for name in names[:6]:
-            rows.append(("evaluation", "cat" if species == "1" else "dog", name))
+    rows = []
+    for line in (trimap.parent.parent / "list.txt").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, _, species, _ = line.split()
+            split = "development" if name in {"Abyssinian_10", "Abyssinian_111"} else "evaluation"
+            rows.append((split, "cat" if species == "1" else "dog", name))
 
     # Check each selected trimap against its original photo before recording the pair.
     records = []
@@ -57,7 +48,7 @@ def prepare(dataset, photo, trimap, output):
             small = resized(photo_file)
             reference = read_reference(png, photo_file.size, small.size)
 
-        if split == "development":
+        if name == photo.stem:
             # Colour the preview by label: pet green, background grey, uncertain border yellow.
             palette = [0, 0, 0, 8, 119, 106, 220, 225, 220, 234, 184, 91]
             display = Image.frombytes("P", reference.size, reference.tobytes())
@@ -81,11 +72,17 @@ def prepare(dataset, photo, trimap, output):
 """Run the selected command: toy, prepare, or segment."""
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "toy", "segment"])
+    parser.add_argument("action", choices=["prepare", "toy", "segment", "gui"])
     parser.add_argument("--dataset", type=Path, default=HERE.parent / "data")
     parser.add_argument("--seeds", type=Path, default=SEEDS_DIR / "example.json")
     parser.add_argument("--output", type=Path, default=HERE.parent / "output")
     args = parser.parse_args()
+
+    if args.action == "gui":
+        from gui import launch
+
+        launch(args.dataset, resized)
+        return
 
     if args.action == "toy":
         value, pet = four_pixel_example()
@@ -125,3 +122,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
