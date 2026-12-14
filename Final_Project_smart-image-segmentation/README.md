@@ -1,4 +1,4 @@
-# Interactive pet segmentation
+# Smart Image Segmentation
 
 ## Identity
 
