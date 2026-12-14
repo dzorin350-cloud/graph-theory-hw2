@@ -6,7 +6,7 @@
 |---|---|
 | Project title | Image Segmentation |
 | Group number | Group 7 |
-| Members, full names and student IDs (NRP) | Hugo ROSE : , Melvyn NZENGA TAYOU : , Mikal ZHENG : |
+| Members, full names and student IDs (NRP) | Hugo ROSE : 5999261111 , Melvyn NZENGA TAYOU : 5999261018 , Mikal ZHENG : 5999261015 |
 | Course | Graph Theory |
 | Class | IUP |
 
